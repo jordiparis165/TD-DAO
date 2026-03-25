@@ -1,0 +1,25 @@
+{
+  "network": "chain-11155111",
+  "chainId": 11155111,
+  "deployer": "0xA2A4Ef75b3a49fCbfB1f588cC538DD4A7d5540EE",
+  "config": {
+    "tokenName": "TD Governance Token",
+    "tokenSymbol": "TDGT",
+    "governorName": "TD DAO Governor",
+    "initialSupply": "1000000",
+    "votingDelay": 1,
+    "votingPeriod": 20,
+    "proposalThreshold": "0",
+    "quorumPercentage": 4,
+    "timelockMinDelaySeconds": 60,
+    "initialBoxValue": 0,
+    "defaultProposalValue": 77,
+    "defaultProposalDescription": "Proposal #1: store 77 in the Box contract"
+  },
+  "contracts": {
+    "governanceToken": "0x6B9a7386c1099ff3aBfFd1bd7FAA562dDa52AF9f",
+    "timelock": "0x43Cc06AF6AA1C913572E7d4e80DBef02f639745c",
+    "governor": "0x91e82E73f2b21AB122dc486fb9aB8406680A76c0",
+    "box": "0xeF6C1d1e42FfE5F73fE2F8ebf22bDCb7eec69839"
+  }
+}

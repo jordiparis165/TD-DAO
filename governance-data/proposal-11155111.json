@@ -1,0 +1,20 @@
+{
+  "chainId": 11155111,
+  "proposer": "0xA2A4Ef75b3a49fCbfB1f588cC538DD4A7d5540EE",
+  "proposalId": "57691452693119853249774336724214199842537347234000173312167849817306170854295",
+  "newValue": "77",
+  "description": "Proposal #1: store 77 in the Box contract",
+  "descriptionHash": "0x912d0d970386391306643a920ae014f996aab059b4a48b457f8a0ab5d4d80253",
+  "targets": [
+    "0xeF6C1d1e42FfE5F73fE2F8ebf22bDCb7eec69839"
+  ],
+  "values": [
+    "0"
+  ],
+  "calldatas": [
+    "0x6057361d000000000000000000000000000000000000000000000000000000000000004d"
+  ],
+  "transactionHash": "0xe723247d6fa3e13c2806fff56d1122d856162a3fc36aa761b97d7c78623ba768",
+  "snapshot": "10470741",
+  "deadline": "10470761"
+}

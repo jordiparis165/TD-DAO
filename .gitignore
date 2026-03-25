@@ -1,0 +1,9 @@
+node_modules
+artifacts
+cache
+coverage
+ignition
+typechain-types
+deployments
+types
+.env

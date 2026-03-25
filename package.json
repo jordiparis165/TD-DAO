@@ -1,0 +1,24 @@
+{
+  "name": "td-dao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "clean": "hardhat clean",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "setup-demo:sepolia": "hardhat run scripts/setup-demo-voters.js --network sepolia",
+    "verify:sepolia": "hardhat run --build-profile default scripts/verify.js --network sepolia",
+    "tally:check:sepolia": "hardhat run scripts/check-tally.js --network sepolia",
+    "propose:sepolia": "hardhat run scripts/propose.js --network sepolia",
+    "vote:sepolia": "hardhat run scripts/vote.js --network sepolia",
+    "execute:sepolia": "hardhat run scripts/queue-and-execute.js --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^3.0.3",
+    "@openzeppelin/contracts": "^5.6.1",
+    "dotenv": "^17.2.3",
+    "hardhat": "^3.1.12"
+  }
+}
