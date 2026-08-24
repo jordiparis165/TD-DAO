@@ -23,12 +23,16 @@ export default defineConfig({
       chainType: "l1",
       chainId: 31337
     },
-    sepolia: {
-      type: "http",
-      chainType: "l1",
-      url: sepoliaRpcUrl,
-      accounts: privateKey ? [privateKey] : []
-    }
+    ...(sepoliaRpcUrl
+      ? {
+          sepolia: {
+            type: "http",
+            chainType: "l1",
+            url: sepoliaRpcUrl,
+            accounts: privateKey ? [privateKey] : []
+          }
+        }
+      : {})
   },
   verify: {
     etherscan: {
