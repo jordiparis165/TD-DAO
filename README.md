@@ -1,152 +1,94 @@
-# TD DAO
+# Sepolia DAO — end-to-end on-chain governance
 
-Bonjour,
+A fully exercised EVM governance system built with Solidity, OpenZeppelin Governor, ERC20Votes and TimelockController. The contracts are deployed on Sepolia and a proposal has completed the entire lifecycle from creation through execution.
 
-Ce dépôt contient mon TD de gouvernance en blockchain. Le but du projet était de mettre en place une petite DAO fonctionnelle avec un token de vote, un governor, un timelock et un contrat cible qui peut etre modifié uniquement par la gouvernance.
+## Architecture
 
-J'ai essayé de faire quelque chose de simple, mais propre et surtout qui marche en local et sur Sepolia.
-
-## Ce qu'il y a dans le projet
-
-Dans le projet on retrouve :
-
-- un token de gouvernance `ERC20Votes`
-- un `Governor` OpenZeppelin compatible avec Tally
-- un `TimelockController`
-- un contrat `Box` qui stocke une valeur
-- des scripts pour déployer, proposer, voter, queue et executer
-- des tests de bout en bout
-
-## Contrats
-
-Les contrats principaux sont :
-
-- `contracts/GovernanceToken.sol`
-- `contracts/TDDaoGovernor.sol`
-- `contracts/TDDaoTimelock.sol`
-- `contracts/Box.sol`
-
-L'idée est la suivante :
-
-1. on déploie le token, le timelock, le governor et la box
-2. la `Box` est donnée au `Timelock`
-3. le `Governor` recoit les roles pour proposer / executer via le timelock
-4. ensuite les changements sur la `Box` passent par une proposition puis un vote
-
-## Paramètres choisis
-
-J'ai pris des valeurs assez courtes pour que la démo soit faisable sans attendre trop longtemps :
-
-- supply initiale : `1 000 000 TDGT`
-- voting delay : `1` bloc
-- voting period : `20` blocs
-- quorum : `4%`
-- timelock : `60` secondes
-- proposal threshold : `0`
-
-Ce n'est pas forcement des valeurs réalistes pour une vraie DAO, mais pour un TD c'etait plus pratique.
-
-## Installation
-
-```bash
-npm install
+```text
+GovernanceToken (ERC20Votes)
+          │ voting power
+          ▼
+   TDDaoGovernor ── schedules/executes ──► TDDaoTimelock
+                                                │ owns
+                                                ▼
+                                               Box
 ```
 
-## Variables d'environnement
+The deployment enforces three useful invariants:
 
-Dans le `.env` il faut mettre au minimum :
+- token balances do not become voting power until delegated;
+- `Box` cannot be changed directly after ownership is transferred to the timelock;
+- a state change must pass proposal, voting, quorum, queue and timelock execution.
 
-```dotenv
-SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/...
-SEPOLIA_PRIVATE_KEY=...
-ETHERSCAN_API_KEY=...
-```
+## Live Sepolia deployment
 
-## Commandes utiles
+| Component | Address |
+| --- | --- |
+| Deployer / disclosed wallet | [`0xA2A4…40EE`](https://sepolia.etherscan.io/address/0xA2A4Ef75b3a49fCbfB1f588cC538DD4A7d5540EE) |
+| GovernanceToken | [`0x6B9a…F9f`](https://sepolia.etherscan.io/address/0x6B9a7386c1099ff3aBfFd1bd7FAA562dDa52AF9f) |
+| TDDaoTimelock | [`0x43Cc…45c`](https://sepolia.etherscan.io/address/0x43Cc06AF6AA1C913572E7d4e80DBef02f639745c) |
+| TDDaoGovernor | [`0x91e8…6c0`](https://sepolia.etherscan.io/address/0x91e82E73f2b21AB122dc486fb9aB8406680A76c0) |
+| Box | [`0xeF6C…839`](https://sepolia.etherscan.io/address/0xeF6C1d1e42FfE5F73fE2F8ebf22bDCb7eec69839) |
 
-Compiler :
+The executed proposal set `Box` to `77`. Its creation transaction is [verifiable on Sepolia](https://sepolia.etherscan.io/tx/0xe723247d6fa3e13c2806fff56d1122d856162a3fc36aa761b97d7c78623ba768), while the full proposal data is committed in [`governance-data/proposal-11155111.json`](governance-data/proposal-11155111.json).
+
+An additional [wallet-ownership proof](https://sepolia.etherscan.io/tx/0x64f4de1898468a6225d4c380bccc052abd3aa93f0c78b726d6974a9f920d10a3) binds the deployer address to GitHub handle `jordiparis165`. The calldata contains an EIP-191 signature and can be independently checked with `npm run verify:wallet-proof:sepolia`.
+
+## Governance parameters
+
+| Parameter | Demo value |
+| --- | ---: |
+| Initial supply | 1,000,000 TDGT |
+| Voting delay | 1 block |
+| Voting period | 20 blocks |
+| Quorum | 4% |
+| Proposal threshold | 0 TDGT |
+| Timelock delay | 60 seconds |
+
+These deliberately short values make the full lifecycle practical on a testnet. They are not recommended production parameters: a production deployment should model voter participation, reaction time, proposer incentives and emergency procedures before choosing them.
+
+## Tests
+
+The Mocha integration suite checks:
+
+1. delegated voting-power accounting;
+2. rejection of direct `Box` mutations;
+3. successful proposal → vote → queue → execute lifecycle;
+4. defeat of a proposal when quorum is reached but votes are against it.
 
 ```bash
-npm run compile
-```
-
-Lancer les tests :
-
-```bash
+npm ci
 npm test
 ```
 
-Déployer sur Sepolia :
+## Sepolia workflow
+
+Create a `.env` file (never commit it):
+
+```dotenv
+SEPOLIA_RPC_URL=https://your-sepolia-rpc
+SEPOLIA_PRIVATE_KEY=0x...
+ETHERSCAN_API_KEY=...
+```
+
+Then run:
 
 ```bash
 npm run deploy:sepolia
-```
-
-Créer une proposition :
-
-```powershell
-$env:PROPOSAL_VALUE="77"
-$env:PROPOSAL_DESCRIPTION="Proposal #1: store 77 in the Box contract"
 npm run propose:sepolia
-```
-
-Voter :
-
-```powershell
-$env:VOTE_SUPPORT="1"
-$env:VOTE_REASON="Je vote pour la proposition"
 npm run vote:sepolia
-```
-
-Mettre en queue puis executer :
-
-```bash
 npm run execute:sepolia
+npm run verify:wallet-proof:sepolia
 ```
 
-Préparer une petite démo avec plusieurs wallets :
+Deployment addresses and proposal artifacts are written under `governance-data/`, making the off-chain workflow reproducible and the on-chain outcome auditable.
 
-```powershell
-$env:DEMO_VOTER_ADDRESSES="0xWallet1,0xWallet2"
-$env:DEMO_VOTER_AMOUNTS="50000,50000"
-npm run setup-demo:sepolia
-```
+## Security notes
 
-## Ce que j'ai testé
+- Administrative ownership of `Box` is transferred to the timelock.
+- The governor receives proposer and canceller roles; execution is permissionless.
+- The deployer renounces the timelock admin role after setup.
+- Private keys and RPC credentials are loaded from ignored environment files.
+- Tests cover both successful and defeated proposals, rather than only the happy path.
 
-Les tests vérifient :
-
-- la délégation des votes
-- l'impossibilité de modifier `Box` directement
-- le cycle complet d'une proposition
-- un cas ou une proposition est battue
-
-Actuellement les tests passent.
-
-## Déploiement / preuve du fonctionnement
-
-Le projet a aussi été utilisé sur Sepolia.
-
-J'ai :
-
-- déployé les contrats
-- créé une vraie proposition on-chain
-- voté
-- mis la proposition en queue
-- executé la proposition
-
-Au final la valeur de `Box` passe à `77`, ce qui montre que la gouvernance a bien marché.
-
-Les infos de déploiement et de proposition sont dans le dossier `governance-data/`.
-
-## Tally
-
-Le governor est compatible Tally car il repose sur OpenZeppelin `Governor` avec `ERC20Votes` + `TimelockController`.
-
-J'ai aussi préparé un fichier `TALLY_SETUP.md` avec les infos utiles si jamais il faut refaire la manip ou montrer ça plus clairement.
-
-## Remarque perso
-
-J'ai voulu faire un projet pas trop gros, mais qui montre vraiment tout le cycle de gouvernance. Le plus important pour moi c'etait de ne pas juste déployer des contrats, mais de prouver que la proposition allait jusqu'a l'execution.
-
-Il y a surement des améliorations possibles, surtout pour faire une DAO plus réaliste, mais pour un TD je pense que le projet couvre bien les notions demandées.
+For a production system, further work should include invariant/fuzz testing, monitoring, a carefully designed guardian or emergency path, parameter governance, formal threat modelling and independent audit.

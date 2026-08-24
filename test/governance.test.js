@@ -77,6 +77,9 @@ async function deployGovernanceFixture() {
 }
 
 describe("TD DAO governance flow", function () {
+  // The first EDR-backed fixture can be slow to initialize on Windows runners.
+  this.timeout(120000);
+
   it("tracks delegated voting power correctly", async function () {
     const { networkHelpers, token, deployer, alice, bob } = await (
       await network.connect()

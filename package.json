@@ -10,6 +10,7 @@
     "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
     "setup-demo:sepolia": "hardhat run scripts/setup-demo-voters.js --network sepolia",
     "verify:sepolia": "hardhat run --build-profile default scripts/verify.js --network sepolia",
+    "verify:wallet-proof:sepolia": "hardhat run scripts/verify-wallet-proof.js --network sepolia",
     "tally:check:sepolia": "hardhat run scripts/check-tally.js --network sepolia",
     "propose:sepolia": "hardhat run scripts/propose.js --network sepolia",
     "vote:sepolia": "hardhat run scripts/vote.js --network sepolia",
